@@ -6,12 +6,6 @@ function writeReg (reg: number, val: number) {
     false
     )
 }
-input.onButtonPressed(Button.A, function () {
-	
-})
-input.onButtonPressed(Button.B, function () {
-	
-})
 function readReg (reg: number) {
     pins.i2cWriteNumber(
     CAP1188_ADDR,
@@ -22,10 +16,11 @@ function readReg (reg: number) {
     return pins.i2cReadNumber(CAP1188_ADDR, NumberFormat.UInt8BE, false)
 }
 let bitmask = 0
-let CAP1188_ADDR = 0
 let raw_touched_a = 0
+let CAP1188_ADDR = 0
 let raw_touched_b = 0
-let notes_selected: number[] = []
+let notes_playing = [0]
+notes_playing.pop()
 let Instrument = 0
 let buttons_pressed = [
 0,
@@ -88,31 +83,54 @@ writeReg(42, 0)
 // Link LEDs to touch inputs (useful for debugging on Adafruit breakout)
 writeReg(36, 36)
 basic.forever(function () {
-    raw_touched_a = 255
+    let no_repeated_notes: number[] = []
+    raw_touched_a = 7
+    // Reset interrupt ready for next read
     writeReg(0, 0)
+    // Make touched number from CAP1188 into a bit array
     for (let index = 0; index <= 7; index++) {
         bitmask = 2 ** index
+        // Use bitmask to set individual bits in array to raw_touched number
+        // Use bitmask to set individual bits in array to raw_touched number
+        // Use bitmask to set individual bits in array to raw_touched number
+        // Use bitmask to set individual bits in array to raw_touched number
+        // Use bitmask to set individual bits in array to raw_touched number
+        // Use bitmask to set individual bits in array to raw_touched number
+        // Use bitmask to set individual bits in array to raw_touched number
+        // Use bitmask to set individual bits in array to raw_touched number
         buttons_pressed[index] = Math.idiv(raw_touched_a, bitmask) % 2
     }
-    for (let index = 0; index <= 7; index++) {
-        bitmask = 2 ** index
-        if (index <= 4) {
-            if (buttons_pressed[index] == 1) {
-                notes_selected.unshift(C_push_notes[index])
+    // Populate the notes selected array with the midi note numbers from the button/midi note maps
+    for (let index2 = 0; index2 <= 7; index2++) {
+        let notes_selected: number[] = []
+        bitmask = 2 ** index2
+        if (index2 <= 4) {
+            // If button is pressed get midi note number for first five buttons
+            if (buttons_pressed[index2] == 1) {
+                notes_selected.unshift(C_push_notes[index2])
             }
         }
-        if (index >= 5) {
-            if (buttons_pressed[index] == 1) {
-                notes_selected.unshift(G_push_notes[index - 5])
+        if (index2 >= 5) {
+            // For buttons pressed get midi note numbers for the last three bits
+            if (buttons_pressed[index2] == 1) {
+                notes_selected.unshift(G_push_notes[index2 - 5])
             }
         }
         basic.pause(10)
+        // Check and remove any repeated items. -1 means not found
+        for (let value of notes_selected) {
+            if (no_repeated_notes.indexOf(value) == -1) {
+                no_repeated_notes.push(value)
+            }
+        }
     }
-    basic.showString(":")
-    for (let value of notes_selected) {
-        basic.showNumber(value)
-        basic.showString(".")
+    for (let value of no_repeated_notes) {
+        if (notes_playing.indexOf(value) < 0) {
+            basic.showNumber(value)
+            basic.pause(500)
+            midi.toneOn(value)
+            basic.clearScreen()
+            notes_playing.push(value)
+        }
     }
-    basic.showString(":")
-    basic.pause(500)
 })
