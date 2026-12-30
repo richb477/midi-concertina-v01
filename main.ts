@@ -23,9 +23,11 @@ function readReg (reg: number) {
 }
 let bitmask = 0
 let CAP1188_ADDR = 0
-let raw_touched = 0
+let raw_touched_a = 0
+let raw_touched_b = 0
+let notes_selected: number[] = []
 let Instrument = 0
-let button_pressed = [
+let buttons_pressed = [
 0,
 0,
 0,
@@ -86,15 +88,28 @@ writeReg(42, 0)
 // Link LEDs to touch inputs (useful for debugging on Adafruit breakout)
 writeReg(36, 36)
 basic.forever(function () {
+    raw_touched_a = 7
+    writeReg(0, 0)
     for (let index = 0; index <= 7; index++) {
-        raw_touched = readReg(3)
-        writeReg(0, 0)
         bitmask = 2 ** index
-        button_pressed[index] = Math.idiv(raw_touched, bitmask) % 2
+        buttons_pressed[index] = Math.idiv(raw_touched_a, bitmask) % 2
+    }
+    for (let index = 0; index <= 7; index++) {
+        bitmask = 2 ** index
+        if (index <= 4) {
+            if (buttons_pressed[index] == 1) {
+                notes_selected.unshift(C_push_notes[index])
+            }
+        }
+        if (index >= 5) {
+            if (buttons_pressed[index] == 1) {
+            	
+            }
+        }
         basic.pause(10)
     }
     for (let test_index = 0; test_index <= 7; test_index++) {
-        basic.showNumber(button_pressed[test_index])
+        basic.showNumber(notes_selected[test_index])
         basic.showString(".")
     }
     basic.pause(2000)
