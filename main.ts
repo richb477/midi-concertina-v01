@@ -52,9 +52,9 @@ let C_pull_notes = [
 69
 ]
 let G_push_notes = [
-0,
-0,
-0,
+74,
+71,
+67,
 0,
 0
 ]
@@ -88,7 +88,7 @@ writeReg(42, 0)
 // Link LEDs to touch inputs (useful for debugging on Adafruit breakout)
 writeReg(36, 36)
 basic.forever(function () {
-    raw_touched_a = 7
+    raw_touched_a = 255
     writeReg(0, 0)
     for (let index = 0; index <= 7; index++) {
         bitmask = 2 ** index
@@ -103,14 +103,16 @@ basic.forever(function () {
         }
         if (index >= 5) {
             if (buttons_pressed[index] == 1) {
-            	
+                notes_selected.unshift(G_push_notes[index - 5])
             }
         }
         basic.pause(10)
     }
-    for (let test_index = 0; test_index <= 7; test_index++) {
-        basic.showNumber(notes_selected[test_index])
+    basic.showString(":")
+    for (let value of notes_selected) {
+        basic.showNumber(value)
         basic.showString(".")
     }
-    basic.pause(2000)
+    basic.showString(":")
+    basic.pause(500)
 })
